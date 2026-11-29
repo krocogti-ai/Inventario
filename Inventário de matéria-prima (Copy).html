@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventário de matéria-prima (Copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#f3f4f6;--surface:#fff;--ink:#0f1720;--muted:#6a7482;--line:#e5e8ec;--accent:#0f1720;--accent-ink:#fff;--ring:#2563eb;--warn:#b45309;--bad:#d92d20;--ok:#15803d;--shadow:0 1px 2px rgba(15,23,32,.05);
+--c-pp:#2563eb;--c-pcabs:#ea580c;--c-asa:#9333ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e12;--surface:#141920;--ink:#eef1f5;--muted:#8e99a8;--line:#232a33;--accent:#eef1f5;--accent-ink:#0b0e12;--ring:#6ea0ff;--warn:#f0a63c;--bad:#ff8a80;--ok:#6fd09a;--shadow:none;--c-pp:#6ea0ff;--c-pcabs:#ff9a5c;--c-asa:#c79bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e12;--surface:#141920;--ink:#eef1f5;--muted:#8e99a8;--line:#232a33;--accent:#eef1f5;--accent-ink:#0b0e12;--ring:#6ea0ff;--warn:#f0a63c;--bad:#ff8a80;--ok:#6fd09a;--shadow:none;--c-pp:#6ea0ff;--c-pcabs:#ff9a5c;--c-asa:#c79bff;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Manrope","Segoe UI",system-ui,sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+main{max-width:920px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:2rem;font-weight:800;margin:0 0 6px;letter-spacing:-.03em;line-height:1.15}
+.sub{color:var(--muted);margin:0 0 24px;max-width:56ch}
+.k-PP{--cc:var(--c-pp)}.k-PCABS{--cc:var(--c-pcabs)}.k-ASA{--cc:var(--c-asa)}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:24px}
+@media (max-width:640px){.stat{padding:10px 8px!important;border-radius:12px}.stat b{font-size:1rem!important;overflow-wrap:anywhere}.stat span{font-size:.68rem!important;display:block;line-height:1.2;margin-top:2px}.stat.k::before{margin-bottom:8px;width:18px}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.65rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{color:var(--muted);font-size:.82rem}
+.stat.k::before{content:"";display:block;width:24px;height:4px;border-radius:2px;background:var(--cc);margin-bottom:12px}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;transition:border-color .15s,box-shadow .15s}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e99a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.bar input[type=search],.toprow input[type=search]{flex:1 1 220px;width:auto;padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e99a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5.5'/%3E%3Cpath d='M11.5 11.5L15 15'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;transition:background .15s,border-color .15s,transform .1s}
+button:hover{border-color:var(--muted)}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary:hover{opacity:.88}
+button#en{background:#15803d;border-color:#15803d;color:#fff}
+button#mail,button#xl,button#csv{background:#d92d20;border-color:#d92d20;color:#fff}
+button#add{background:#ea580c;border-color:#ea580c;color:#fff}
+button#atz{background:#2563eb;border-color:#2563eb;color:#fff}
+button#add:hover,button#atz:hover{opacity:.88}
+.bar.btns{flex-wrap:nowrap}
+.bar.btns button{flex:1 1 0;white-space:nowrap;padding:10px 8px;font-size:.88rem}
+.bar.btns button#en{flex:1.5 1 0}
+@media (max-width:520px){.bar.btns{gap:6px}.bar.btns button{font-size:.74rem;padding:10px 4px}}
+.toprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.toprow .tabs{margin-bottom:0}
+@media (max-width:520px){.toprow .tabs button{padding:8px 10px;font-size:.85rem}}
+.toprow input[type=search]{flex:1 1 160px;width:auto;min-width:0;padding-left:38px}
+button#en:hover,button#mail:hover,button#xl:hover,button#csv:hover{opacity:.88}
+button.sm{padding:6px 12px;font-size:.85rem;border-radius:9px;background:transparent}
+button.sm:hover{background:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 28%,transparent)}
+
+.tabs{display:inline-flex;gap:2px;background:var(--line);padding:4px;border-radius:14px;margin-bottom:8px}
+.tabs button{border:0;border-radius:10px;background:none;padding:8px 18px;color:var(--muted)}
+.tabs button:hover{color:var(--ink);border:0}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,32,.12)}
+
+.cls{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 12px}
+.cls h2{margin:0;font-size:1.1rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.cls h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cc)}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 12px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start;box-shadow:var(--shadow)}
+.item h3{margin:0;font-size:1rem;font-weight:700;line-height:1.35}
+.meta{color:var(--muted);font-size:.82rem}
+.item .meta{margin-top:2px}
+.qty{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;text-align:right;line-height:1.2;white-space:nowrap}
+.qty small{font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:0}
+.item.out .qty{color:var(--muted)}
+.tag{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad);font-size:.78rem;font-weight:700}
+.acts{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+
+#hist{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-top:12px}
+.mov{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mov:last-child{border-bottom:0}
+.in{color:var(--ok);font-weight:800;white-space:nowrap}.outc{color:var(--bad);font-weight:800;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--line);border-radius:16px}
+
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc);margin-right:7px}
+.mov.kc{border-left:3px solid var(--cc);padding-left:12px}
+.lt tr.kc td:first-child{border-left:4px solid var(--cc);padding-left:10px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+
+dialog{border:0;border-radius:20px;background:var(--surface);color:var(--ink);padding:24px;width:min(440px,92vw);box-shadow:0 24px 60px rgba(8,12,18,.3)}
+dialog[open]{animation:pop .18s ease-out}
+dialog::backdrop{background:rgba(8,12,18,.5);backdrop-filter:blur(4px)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+dialog h2{margin:0 0 14px;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+label{display:block;font-size:.82rem;font-weight:600;margin:12px 0 6px;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 12px}
+.dlgacts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.err{color:var(--bad);font-size:.88rem;min-height:1.2em;margin-top:8px}
+#dl{width:min(680px,94vw)}#dlb{max-height:62vh;overflow:auto}
+.lt{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+.lt th{color:var(--muted);font-size:.78rem;font-weight:600}
+.lt th,.lt td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+.grp{margin:0 0 10px}
+.grp-h{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);transition:border-color .15s}
+.grp-h::-webkit-details-marker{display:none}
+.grp-h:hover{border-color:var(--muted)}
+.grp-h:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 28%,transparent)}
+.grp-h h2{margin:0;font-size:1.1rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.grp-h h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cc)}
+.grp-h .meta{margin-left:auto}
+.grp-h::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 2px;transition:transform .15s}
+.grp[open]>.grp-h::after{transform:rotate(-135deg);margin-top:3px}
+.grp[open]>.grp-h{margin-bottom:10px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.silo{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.silo header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.silo h3{margin:0;font-size:1rem;font-weight:800}
+.silo header b{font-weight:800}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:8px 0 8px 14px;position:relative}
+.srow::before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.srow .sn{font-weight:600;font-size:.9rem;line-height:1.35}
+.srow .sq{font-weight:700;white-space:nowrap;font-size:.9rem}
+.urow{display:grid;grid-template-columns:1fr 105px 95px;gap:8px;align-items:center;margin-bottom:8px}
+.urow .un{font-weight:600;font-size:.88rem;word-break:break-all}
+.urow select,.urow input{padding:8px 10px}
+.sync{font-size:.8rem;color:var(--muted);margin:-14px 0 20px}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--muted)}
+.sync[data-s=ok]::before{background:var(--ok)}
+.sync[data-s=err]::before{background:var(--bad)}
+.sync[data-s=busy]::before{background:var(--warn)}
+@media (max-width:520px){main{padding-top:24px}h1{font-size:1.65rem}.qty{font-size:1.4rem}button.primary#en{margin-left:0!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Inventário de matéria-prima</h1>
+<p class="sub">PP, PC/ABS e ASA: entradas, saídas e stock por lote e silo.</p>
+<div class="sync" id="sync" role="status"></div>
+<div class="stats" id="stats"></div>
+<div class="bar btns">
+  <button id="add">Novo material</button><button id="atz">Atualizar</button><button class="primary" id="en">Entrada de material</button>
+</div>
+<div class="toprow">
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" id="t1">Materiais</button>
+  <button role="tab" aria-selected="false" id="t2">Movimentos</button>
+  <button role="tab" aria-selected="false" id="t3">Silos</button>
+  <button id="lt">Lotes</button>
+</div>
+  <input type="search" id="q" placeholder="Pesquisar por nome, código ou grade" aria-label="Pesquisar">
+  <select id="flt" aria-label="Filtro" style="width:auto"><option value="all">Todas as classes</option><option value="PP">PP</option><option value="PC/ABS">PC/ABS</option><option value="ASA">ASA</option><option value="alert">Sem stock</option></select>
+</div>
+<section id="list"></section>
+<section id="hist" hidden></section>
+<section id="silos" hidden></section>
+<div class="foot">
+  <button id="xl">Exportar Excel</button><button id="imp">Importar Excel</button><input type="file" id="xf" accept=".xlsx,.xls" hidden><button id="csv" hidden style="display:none">Exportar CSV</button><button id="mail" class="primary">Enviar por email</button><button id="oxl" style="background:#217346;border-color:#217346;color:#fff">Abrir Excel</button>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<dialog id="dm">
+  <form method="dialog" id="fm" novalidate>
+    <h2 id="dmT">Novo material</h2>
+    <label for="fk">Classe de material</label><select id="fk"><option>PP</option><option>PC/ABS</option><option>ASA</option></select>
+    <div id="fmw"><label for="fmt">Material</label><select id="fmt"></select></div>
+    <div id="fnw"><label for="fn" id="fnl">Nome do novo material</label><input id="fn" placeholder="Ex.: FINALLOY PPC7810B NATURAL BRANCO"></div>
+    <div id="fqw"><label for="fq">Peso (kg)</label><input id="fq" type="number" min="0" step="any"><div class="row"><div><label for="fl">Lote</label><input id="fl"></div><div><label for="fsi">Silo</label><select id="fsi"></select></div></div></div>
+    <label for="fs">Fornecedor</label><input id="fs">
+    <div class="err" id="fe" role="alert"></div>
+    <div class="dlgacts">
+      <button type="button" id="fdel" class="sm" hidden style="margin-right:auto;color:var(--bad)">Eliminar</button>
+      <button type="button" id="fcancel">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="de">
+  <form method="dialog" id="fe2" novalidate>
+    <h2>Entrada de material</h2>
+    <label for="ek">Classe de material</label><select id="ek"><option>PP</option><option>PC/ABS</option><option>ASA</option></select>
+    <label for="em">Material</label><select id="em"></select><input id="en2" hidden placeholder="Nome do novo material" style="margin-top:6px">
+    <label for="eq">Peso (kg)</label><input id="eq" type="number" min="0" step="any">
+    <div class="row"><div><label for="el">Lote</label><input id="el"></div><div><label for="esi">Silo</label><select id="esi"></select></div></div>
+    <label for="es">Fornecedor</label><input id="es">
+    <div class="meta" id="er"></div>
+    <div class="err" id="ee" role="alert"></div>
+    <div class="dlgacts"><button type="button" id="ecancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="da">
+  <form method="dialog" id="fa" novalidate>
+    <h2>Atualizar stock</h2>
+    <div class="meta" style="margin-bottom:6px">Indique o stock real que existe agora. A diferença para o stock registado é descontada e fica nos movimentos como saída.</div>
+    <label for="ak">Classe de material</label><select id="ak"><option>PP</option><option>PC/ABS</option><option>ASA</option></select>
+    <label for="am">Material</label><select id="am"></select>
+    <div class="meta" id="ah" style="margin-top:6px"></div>
+    <div class="meta" id="ar"></div>
+    <label for="aa">Stock real atual (kg)</label><input id="aa" type="number" min="0" step="any">
+    <div class="err" id="ae" role="alert"></div>
+    <div class="dlgacts"><button type="button" id="acancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="dl"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 id="dlT" style="margin:0">Lotes</h2><button type="button" id="dlx2" class="primary">Fechar</button></div><div class="row3" id="dlf"></div><div id="dlb"></div><div class="dlgacts"><button type="button" id="dlx" class="primary">Fechar</button></div></dialog>
+<dialog id="du">
+  <form method="dialog" id="fu" novalidate>
+    <h2 id="duT"></h2>
+    <div class="meta" style="margin-bottom:10px">Indique o peso atual de cada lote. A diferença fica registada nos movimentos.</div>
+    <div id="ub"></div>
+    <div class="err" id="ue" role="alert"></div>
+    <div class="dlgacts"><button type="button" id="ucancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="dv">
+  <form method="dialog" id="fv" novalidate>
+    <h2 id="dvT"></h2>
+    <label for="vq">Peso (kg)</label><input id="vq" type="number" min="0" step="any" required>
+    <div id="vout"><label for="vlo">Lote de saída</label><select id="vlo"></select></div>
+    <div class="err" id="ve" role="alert"></div>
+    <div class="dlgacts"><button type="button" id="vcancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+  </form>
+</dialog>
+
+<script>
+const KEY="inv-mp-v4",CL=["PP","PC/ABS","ASA"],SILOS=["Silo 1","Silo 2","Silo 3","Silo 4","Silo 5","Silo 6","Silo 7","Octabin"];
+const SEED={"items":[{"id":"m1","code":"PP-001","name":"FINALLOY PPC7810B NATURAL BRANCO","cat":"PP","grade":"Silo 4","sup":"Total","min":0,"unit":"kg","qty":14400,"lots":[{"lot":"Saldo CW44.26","qty":14400,"silo":"Silo 4"}],"reg":{"n":122,"all":[["6L03DZB2","2026-11-20","Silo 4"],["6L03DZB2","2026-11-16","Silo 4"],["6L01DZA0","2026-11-09","Silo 4"],["6J26DZP2","2026-11-06","Silo 4"],["6H18DZK0","2026-10-28","Silo 4"],["6H18DZK0","2026-10-23","Silo 4"],["6J24DZO7","2026-10-19","Silo 4"],["6J25DZO8","2026-10-15","Silo 4"],["6J25DZO8","2026-10-12","Silo 4"],["6J25DZO9","2026-10-08","Silo 4"],["6H17DZJ9","2026-10-01","Silo 4"],["6G07DZD9","2026-09-28","Silo 4"],["6G07DZD7","2026-09-18","Silo 4"],["6H18DZK2","2026-09-17","Silo 4"],["6H17DZJ6","2026-09-07","Silo 4"],["6H17DZJ7","2026-09-02","Silo 4"],["6H17DZJ7","2026-08-26","Silo 4"],["6E27DZP9","2026-07-14","Silo 4"],["6D19DZK1","2026-07-02","Silo 4"],["6D18DZJ9","2026-06-30","Silo 4"],["6E26DZP7","2026-06-22","Silo 4"],["6E27DZQ0","2026-06-15","Silo 4"],["6E27DZP9","2026-06-11","Silo 4"],["6D20DZK7","2026-05-29","Silo 4"],["6D18DZJ8","2026-05-25","Silo 4"],["6D18DZK0","2026-05-22","Silo 4"],["6D19DZK6","2026-05-18","Silo 4"],["6D19DZK2","2026-05-14","Silo 4"],["6D18DZJ7","2026-05-12","Silo 4"],["6C12DZF9","2026-04-20","Silo 4"],["6C12DZF9","2026-04-16","Silo 4"],["6C11DZF4","2026-04-13","Silo 4"],["6C12DZF7","2026-03-30","Silo 4"],["6C10DZE8","2026-03-25","Silo 4"],["6C10DZE9","2026-03-18","Silo 4"],["6B09DZE3","2026-03-16","Silo 4"],["6A30DZM2","2026-03-11","Silo 4"],["6A30DZM2","2026-03-09","Silo 4"],["6B01DZA0","2026-03-05","Silo 4"],["6B09DZE5","2026-03-02","Silo 4"],["6A30DZM4","2026-02-26","Silo 4"],["6A30DZM4","2026-02-20","Silo 4"],["6A31DZM7","2026-02-18","Silo 4"],["6A31DZM7","2026-02-10","Silo 4"],["5M19DZK5","2026-02-04","Silo 4"],["5M22DZL8","2026-02-02","Silo 4"],["5M21DZL5","2026-01-27","Silo 4"],["5M20DZL1","2026-01-19","Silo 4"],["5M20DZK9","2026-01-15","Silo 4"],["5L07DZD3","2025-12-19","Silo 4"],["5L07DZD5","2025-12-12","Silo 4"],["5l07DZD3","2025-12-09","Silo 4"],["5L09DZE4","2025-11-27","Silo 4"],["5L09DZE6","2025-11-21","Silo 4"],["5L07DZD4","2025-11-21","Silo 4"],["5D13DZH5","2025-11-13","Silo 4"],["5K04DZB9","2025-11-10","Silo 4"],["5K06DZC6","2025-11-04","Silo 4"],["5K05DZC2","2025-10-30","Silo 4"],["5K05DZC4","2025-10-27","Silo 4"],["5K06DZC5","2025-10-21","Silo 4"],["5K04DZB8","2025-10-14","Silo 4"],["5H31DZQ3","2025-09-29","Silo 4"],["5H31DZQ3","2025-09-25","Silo 4"],["5H31DZQ2","2025-09-17","Silo 4"],["5H30DZQ1","2025-09-10","Silo 4"],["5G23DZM7","2025-09-03","Silo 4"],["5G23DZM7","2025-09-03","Silo 4"],["5G23DZM9","2025-08-28","Silo 4"],["5G23DZM9","2025-08-28","Silo 4"],["5G22DZM3","2025-08-21","Silo 4"],["5G22DZM3 - S4","2025-08-14","Silo 4"],["5F07DZD2 - S4","2025-07-21","Silo 4"],["5F06DZC9 - S4","2025-07-14","Silo 4"],["5F07DZD5 - S4","2025-07-08","Silo 4"],["5F08DZD9 - S4","2025-07-03","Silo 4"],["5F08DZD9 - S4","2025-06-26","Silo 4"],["5F07DZD3 - S4","2025-06-20","Silo 4"],["5E06DZC5 - S4","2025-06-16","Silo 4"],["5E07DZC8 - S4","2025-06-09","Silo 4"],["5E06DZC4 - S4","2025-06-02","Silo 4"],["5E07DZC8 - S2","2025-05-27","Silo 4"],["5E07DZC8 - S4","2025-05-21","Silo 4"],["5D16DZJ6 - S4","2025-05-20","Silo 4"],["5D16DZJ5 - S4","2025-05-12","Silo 4"],["5D15DZJ1 - S4","2025-05-07","Silo 4"],["5D12DZH2 - S1","2025-04-23","Silo 4"],["5C10DZE7 - S2","2025-04-16","Silo 4"],["5C11DZF4 - S4","2025-04-11","Silo 4"],["5C13DZF7 - S4","2025-04-08","Silo 4"],["5C11DZF3 - S4","2025-03-25","Silo 4"],["4M24DZL4 - S1","2025-03-21","Silo 4"],["5C10DZE9 - S2","2025-03-17","Silo 4"],["5B10DZE5 - S1","2025-03-10","Silo 4"],["5B09DZE0 - S2","2025-02-24","Silo 4"],["5B08DZD7 - S2","2025-02-17","Silo 4"],["4M26DZM3 - S1","2025-01-29","Silo 4"],["4M27DZM5 - S2","2025-01-27","Silo 4"],["4M27DZM4 - S1","2025-01-22","Silo 4"],["4M24DZL7 - S2","2025-01-16","Silo 4"],["4L12DZD9 - S1","2024-12-18","Silo 4"],["4L23DZK2 - S2","2024-12-12","Silo 4"],["4L14DZF1 - S2","2024-12-05","Silo 4"],["4L13DZE5 (1)","2024-12-02","Silo 4"],["4L11DZD5 (1)","2024-11-18","Silo 4"],["4K09DZE4 (2)","2024-11-14","Silo 4"],["4K10DZE7 (2)","2024-10-30","Silo 4"],["4K10DZE8 (1)","2024-10-23","Silo 4"],["4K10DZE8 (2)","2024-10-18","Silo 4"],["4K02DZA4 (1)","2024-10-16","Silo 4"],["4K02DZA4 (2)","2024-10-09","Silo 4"],["4H21DZL1 (1)","2024-10-03","Silo 4"],["4H21DZL0 (2)","2024-09-23","Silo 4"],["4H21DZK9","2024-09-16","Silo 4"],["4H20DZK7","2024-09-06","Silo 4"],["4H20DZK8","2024-09-03","Silo 4"],["4H19DZK6","2024-08-28","Silo 4"],["4E21DZM7","2024-07-09","Silo 4"],["4E20DZM2","2024-06-25","Silo 4"],["4E21DZM8","2024-06-19","Silo 4"],["4E20DZM6","2024-06-13","Silo 4"]]}},{"id":"m2","code":"PP-002","name":"FINALLOY PPC7810B+MB 56/6 UC9B9/3","cat":"PP","grade":"Octabins","sup":"Total","min":0,"unit":"kg","qty":6600,"lots":[{"lot":"Saldo CW44.26","qty":6600,"silo":"Octabin"}],"reg":{"n":36,"all":[["C325081202","2026-03-17","Octabin"],["C325060974","2025-10-28","Octabin"],["C325050848","2025-09-25","Octabin"],["C325030504","2025-09-18","Octabin"],["C325030504","2025-09-10","Octabin"],["C325030504","2025-09-03","Octabin"],["C325020316","2025-09-01","Octabin"],["C325040669 - S5","2025-08-21","Octabin"],["C325040669 - S5","2025-07-16","Octabin"],["C325040669 - S5","2025-07-10","Octabin"],["C325020316 - S5","2025-07-02","Octabin"],["C325020316 - S5","2025-06-27","Octabin"],["C325020316 - S5","2025-06-17","Octabin"],["C324121977 - S5","2025-06-11","Octabin"],["C325010133 - S5","2025-06-02","Octabin"],["C325010133 - S3","2025-05-26","Octabin"],["C325010133 - S5","2025-05-20","Octabin"],["C325010133 - S3","2025-05-13","Octabin"],["C324121977 - S5","2025-05-07","Octabin"],["C324121977 - S3","2025-04-23","Octabin"],["C324101680 - S5","2025-03-25","Octabin"],["C324111723","2025-02-24","Octabin"],["C324111731","2025-01-20","Octabin"],["C324071091","2024-12-11","Octabin"],["C324060967","2024-10-23","Octabin"],["C324050790","2024-10-14","Octabin"],["C324050790","2024-10-08","Octabin"],["C324030454","2024-10-01","Octabin"],["C324040642","2024-09-20","Octabin"],["C324030454","2024-09-06","Octabin"],["C324020325","2024-07-09","Octabin"],["C324010096","2024-07-02","Octabin"],["C323121904","2024-07-02","Octabin"],["C324010096","2024-06-18","Octabin"],["C324010006","2024-06-11","Octabin"]]}},{"id":"m3","code":"PP-003","name":"FINALLOY EBP 820/2 UC9B9","cat":"PP","grade":"Silo 1","sup":"Total","min":0,"unit":"kg","qty":0,"lots":[],"reg":{"n":11,"all":[["C326060781","2026-11-09","Silo 1"],["C326040526","2026-10-14","Silo 1"],["C326020178","2026-09-07","Silo 1"],["C326020178","2026-07-02","Silo 1"],["C326010066","2026-06-15","Silo 1"],["C325121937","2026-04-20","Silo 1"],["C325121937","2026-03-30","Silo 1"],["C325101537","2026-03-10","Silo 1"],["C325081309","2026-02-18","Silo 1"],["C325081309","2026-01-22","Silo 1"],["C325020331","2025-08-14","Silo 1"]]}},{"id":"m4","code":"PP-004","name":"FINALLOY MB 56/6 C16","cat":"PP","grade":"Masterbatch · Silo 6 + octabins","sup":"Total","min":0,"unit":"kg","qty":8250,"lots":[{"lot":"Saldo CW44.26","qty":8250,"silo":"Silo 6"}],"reg":{"n":60,"all":[["C326060742","2026-11-16","Silo 6"],["C326030315","2026-10-12","Silo 6"],["C326030315","2026-09-18","Silo 6"],["C326030315","2026-08-31","Silo 6"],["C326020138","2026-07-06","Silo 6"],["C326020138","2026-06-22","Silo 6"],["C326010036","2026-05-29","Silo 6"],["C325121859","2026-05-14","Silo 6"],["C325101619","2026-03-24","Silo 6"],["C325101619","2026-03-11","Silo 6"],["C325101619","2026-02-26","Silo 6"],["C325101619","2026-02-06","Silo 6"],["C325101612","2026-01-26","Silo 6"],["C325101612","2025-12-11","Silo 6"],["C325071084","2025-11-21","Silo 6"],["C325071084","2025-11-05","Silo 6"],["C325081325","2025-10-21","Silo 6"],["C325060995","2025-08-21","Silo 6"],["C325040697","2025-07-08","Silo 6"],["C325040697","2025-06-23","Silo 6"],["C325010078","2025-05-26","Silo 6"],["C324121993","2025-04-21","Silo 6"],["C324121992","2025-04-07","Silo 6"],["C324121993","2025-04-03","Silo 6"],["C324121988","2025-03-11","Silo 6"],["C324101578","2025-03-10","Silo 6"],["C324121988","2025-02-25","Silo 6"],["C324101578","2025-02-17","Silo 6"],["C324101577","2025-02-10","Silo 6"],["C324101576","2025-02-04","Silo 6"],["C324091559","2025-01-20","Silo 6"],["C324091563","2024-12-18","Silo 6"],["C324091562","2024-12-17","Silo 6"],["C324060984","2024-12-10","Silo 6"],["C324060982","2024-11-18","Silo 6"],["C324050826","2024-11-05","Silo 6"],["C324050804","2024-10-16","Silo 6"],["C324040656","2024-10-14","Silo 6"],["C324050804","2024-10-08","Silo 6"],["C324040655","2024-10-07","Silo 6"],["C324050804","2024-10-01","Silo 6"],["C324040656","2024-09-17","Silo 6"],["C323040592","2024-09-12","Silo 6"],["C323081318","2024-09-10","Silo 6"],["C324040654","2024-09-09","Silo 6"],["C324030486","2024-09-03","Silo 6"],["C324040654","2024-08-28","Silo 6"],["C324030484","2024-07-06","Silo 6"],["C324020336","2024-07-01","Silo 6"],["C324020334","2024-06-28","Silo 6"],["C324010110","2024-06-26","Silo 6"],["C324010108","2024-06-26","Silo 6"],["C324010140","2024-06-25","Silo 6"],["C324020335","2024-06-20","Silo 6"],["C324020334","2024-06-17","Silo 6"],["C324010140","2024-06-14","Silo 6"],["C324020334","2024-06-12","Silo 6"],["C324020334","2024-06-11","Silo 6"],["C324010140","2024-05-29","Silo 6"]]}},{"id":"m5","code":"PP-005","name":"HIFAX TYC 459P (SILVER)","cat":"PP","grade":"Octabins","sup":"Lyondell Basell","min":0,"unit":"kg","qty":2200,"lots":[{"lot":"Saldo CW44.26","qty":2200,"silo":"Octabin"}],"reg":{"n":31,"all":[["FD29 41E42","2026-10-22","Octabin"],["FC18 41E92","2026-04-13","Octabin"],["FB03 41E38","2026-03-30","Octabin"],["EK06 41E04","2026-03-25","Octabin"],["FB03 41E38","2026-03-17","Octabin"],["ED01 41E21","2025-09-01","Octabin"],["EB22 41E91","2025-04-02","Octabin"],["EA29 41E64","2025-03-28","Octabin"],["DL17 41E12","2025-03-17","Octabin"],["EA29 41E64","2025-03-14","Octabin"],["EA13 41E47","2025-02-25","Octabin"],["DK10 41E63","2025-02-17","Octabin"],["EA13 41E47","2025-02-05","Octabin"],["DJ22 41E45","2025-02-03","Octabin"],["EA13 41E47","2025-01-30","Octabin"],["DL17 41E12","2024-12-20","Octabin"],["DK10 41E63","2024-12-18","Octabin"],["DL17 41E12","2024-12-17","Octabin"],["DK10 41E63","2024-12-10","Octabin"],["DJ22 41E45","2024-11-18","Octabin"],["DK10 41E63","2024-11-11","Octabin"],["DF10 41E15","2024-10-16","Octabin"],["DE05 41E85","2024-09-25","Octabin"],["DF10 41E15","2024-09-12","Octabin"],["DD04 41E66","2024-09-10","Octabin"],["DE05 41E85","2024-07-08","Octabin"],["DD04 41E66","2024-07-05","Octabin"],["DE05 41E85","2024-07-03","Octabin"],["DC01 41E39","2024-07-01","Octabin"],["DD0441E66","2024-06-14","Octabin"],["DB09 41E15","2024-05-29","Octabin"]]}},{"id":"m6","code":"PP-006","name":"SABIC PP 108 MF10","cat":"PP","grade":"Octabins + sacos 25 kg","sup":"Sabic","min":0,"unit":"kg","qty":24000,"lots":[{"lot":"Saldo CW44.26","qty":24000,"silo":"Octabin"}],"reg":{"n":16,"all":[["MB104A503836","2026-05-25","Octabin"],["PPB5122319C33","2026-05-25","Octabin"],["PPB6032811A33","2026-04-16","Octabin"],["MB104A500809","2026-04-15","Octabin"],["MB104A501899","2026-04-13","Octabin"],["MB104A500809","2026-04-01","Octabin"],["PPB5111221B33","2026-04-01","Octabin"],["MB104A501899","2026-03-30","Octabin"],["PPB5111305C33","2026-03-30","Octabin"],["MB104A501899","2026-03-23","Octabin"],["PPB 5111221B33","2026-03-23","Octabin"],["PPB 5111213A33","2026-03-20","Octabin"],["MB 104A496648","2026-03-19","Octabin"],["PPB 5111221B33","2026-03-17","Octabin"],["MB 104A500809","2026-03-17","Octabin"],["MB 104A488380","2025-11-14","Octabin"]]}},{"id":"m7","code":"PP-007","name":"MB 20MBTF","cat":"PP","grade":"Masterbatch · Octabins","sup":"Sabic","min":0,"unit":"kg","qty":3300,"lots":[{"lot":"Saldo CW44.26","qty":3300,"silo":"Octabin"}],"reg":{"n":16,"all":[["MB104A503836","2026-05-25","Octabin"],["PPB5122319C33","2026-05-25","Octabin"],["PPB6032811A33","2026-04-16","Octabin"],["MB104A500809","2026-04-15","Octabin"],["MB104A501899","2026-04-13","Octabin"],["MB104A500809","2026-04-01","Octabin"],["PPB5111221B33","2026-04-01","Octabin"],["MB104A501899","2026-03-30","Octabin"],["PPB5111305C33","2026-03-30","Octabin"],["MB104A501899","2026-03-23","Octabin"],["PPB 5111221B33","2026-03-23","Octabin"],["PPB 5111213A33","2026-03-20","Octabin"],["MB 104A496648","2026-03-19","Octabin"],["PPB 5111221B33","2026-03-17","Octabin"],["MB 104A500809","2026-03-17","Octabin"],["MB 104A488380","2025-11-14","Octabin"]]}},{"id":"m8","code":"PCABS-001","name":"PC/ABS BAYBLEND T85XF 901510","cat":"PC/ABS","grade":"Silo 7","sup":"Covestro","min":0,"unit":"kg","qty":8000,"lots":[{"lot":"Saldo CW44.26","qty":8000,"silo":"Silo 7"}],"reg":{"n":111,"all":[["01CB6K1921","2026-11-17","Silo 7"],["01CB6J2292","2026-11-10","Silo 7"],["01CB6J1853","2026-11-04","Silo 7"],["01CB6H3013","2026-10-29","Silo 7"],["01CB6H2553","2026-10-22","Silo 7"],["01CB6G2292","2026-10-14","Silo 7"],["01CB6G2283","2026-10-07","Silo 7"],["01CB6G1731","2026-09-16","Silo 7"],["01CB6E1693","2026-07-06","Silo 7"],["01CB6E1663","2026-06-29","Silo 7"],["01CB6D2943","2026-06-22","Silo 7"],["01CB6D2932","2026-06-11","Silo 7"],["01CB6D1951","2026-05-28","Silo 7"],["01CB6D1942","2026-05-20","Silo 7"],["01CB6D1911","2026-05-14","Silo 7"],["01CB6C2771","2026-04-28","Silo 7"],["01CB6C2951","2026-04-27","Silo 7"],["01CB6C2751","2026-04-14","Silo 7"],["01CB6C2751","2026-04-14","Silo 7"],["01CB6C1961","2026-04-13","Silo 7"],["01CB6B1813","2026-04-02","Silo 7"],["01CB6C19661","2026-04-02","Silo 7"],["01CB6B1811","2026-03-25","Silo 7"],["01CB6C1961","2026-03-25","Silo 7"],["01CB5N1433","2026-03-22","Silo 7"],["01CB6A1823","2026-03-13","Silo 7"],["01CB6A1633","2026-03-06","Silo 7"],["01CB6A1403","2026-02-28","Silo 7"],["01CB5J2192","2026-02-19","Silo 7"],["01CB5J2193","2026-02-12","Silo 7"],["01CB5N1442","2026-02-04","Silo 7"],["01CB5L1671","2026-01-26","Silo 7"],["01CB5J2842","2025-12-17","Silo 7"],["01CB5J3031","2025-12-09","Silo 7"],["01CB5J2823","2025-11-25","Silo 7"],["01CB5J2371","2025-11-14","Silo 7"],["01CB5H2582","2025-11-04","Silo 7"],["01CB5H1941","2025-10-27","Silo 7"],["01CB5G2922","2025-09-25","Silo 7"],["01CB5G2213","2025-08-21","Silo 7"],["01CB5E1771","2025-07-02","Silo 7"],["01CB5D2653","2025-06-16","Silo 7"],["01CB5D1502","2025-05-26","Silo 7"],["01CB5B2621","2025-05-14","Silo 7"],["01CB5C2331","2025-04-21","Silo 7"],["D24Y0946-28","2025-04-21","Silo 7"],["D24Y0946-27","2025-04-07","Silo 7"],["01CB5B2681","2025-04-03","Silo 7"],["D2491246-15","2025-04-02","Silo 7"],["01CB4L1291","2025-03-27","Silo 7"],["D2491246-02","2025-03-25","Silo 7"],["D24Y0946-33","2025-03-13","Silo 7"],["D2491246-35","2025-03-07","Silo 7"],["01CB5A2221","2025-03-06","Silo 7"],["D2491246-33","2025-02-25","Silo 7"],["D2491246-25","2025-02-17","Silo 7"],["01CB4N2041","2025-02-17","Silo 7"],["01CB5A1841","2025-02-05","Silo 7"],["01CB4N1971","2025-02-03","Silo 7"],["D2491246-23","2025-01-27","Silo 7"],["01CB4L1311","2025-01-20","Silo 7"],["01CB4K2541","2024-12-20","Silo 7"],["01CB4H2271","2024-12-17","Silo 7"],["01CB4L1311","2024-12-10","Silo 7"],["D2463046-30","2024-12-10","Silo 7"],["01CB4K1721","2024-11-08","Silo 7"],["D2450350-04","2024-11-08","Silo 7"],["01CB4H2271","2024-11-04","Silo 7"],["D2450350-29","2024-10-17","Silo 7"],["01CB4J1481","2024-10-15","Silo 7"],["D2450350-40","2024-10-15","Silo 7"],["01CB4J1831","2024-10-14","Silo 7"],["01CB4J1481","2024-10-11","Silo 7"],["01CB4H2271","2024-10-10","Silo 7"],["D2450350-18","2024-10-09","Silo 7"],["01CB4J1831","2024-10-08","Silo 7"],["D2450350-28","2024-09-25","Silo 7"],["01CB4H2271","2024-09-25","Silo 7"],["D2450350-39","2024-09-24","Silo 7"],["01CB4G2841","2024-09-23","Silo 7"],["01CB4H2271","2024-09-23","Silo 7"],["D2450350-11","2024-09-12","Silo 7"],["D2450350-38","2024-09-11","Silo 7"],["D2430750-31","2024-09-10","Silo 7"],["01CB4G2841","2024-09-06","Silo 7"],["01CB4G2781","2024-09-03","Silo 7"],["01CB4G2161","2024-08-28","Silo 7"],["D2450350-36","2024-08-28","Silo 7"],["01CB4E1991","2024-07-09","Silo 7"],["01CB4E1991","2024-07-08","Silo 7"],["01CB4E1991","2024-07-05","Silo 7"],["D2430750-39","2024-07-05","Silo 7"],["01CB4D1841","2024-07-05","Silo 7"],["D2430750-28","2024-07-03","Silo 7"],["D2430750-35","2024-07-02","Silo 7"],["D2430750-18","2024-07-01","Silo 7"],["D2430750-38","2024-06-26","Silo 7"],["D2430750-25","2024-06-25","Silo 7"],["D2430750-37","2024-06-21","Silo 7"],["D2412250-06","2024-06-18","Silo 7"],["01CB4E1991","2024-06-17","Silo 7"],["01CB4C2721","2024-06-17","Silo 7"],["01CB4C2721","2024-06-13","Silo 7"],["D2412250-07","2024-06-13","Silo 7"],["01CB4C2011","2024-06-13","Silo 7"],["01CB4D1841","2024-06-12","Silo 7"],["01CB4C2721","2024-06-11","Silo 7"],["D2412250-11","2024-06-11","Silo 7"]]}},{"id":"m9","code":"ASA-001","name":"ASA LURAN S 778T SPF30","cat":"ASA","grade":"Silo 2","sup":"Ineos","min":0,"unit":"kg","qty":14600,"lots":[{"lot":"Saldo CW44.26","qty":14600,"silo":"Silo 2"}],"reg":{"n":9,"all":[["703782","2026-11-17","Silo 2"],["680076","2026-04-28","Silo 2"],["673746","2026-03-20","Silo 2"],["671286","2026-03-04","Silo 2"],["669011","2026-02-10","Silo 2"],["662759","2025-11-21","Silo 2"],["660622","2025-10-21","Silo 2"],["L244900040-OCT.","2025-09-02","Silo 2"],["65403","2025-08-20","Silo 2"]]}},{"id":"m10","code":"PP-008","name":"DAPLEN EH104AE-9555","cat":"PP","grade":"Silo 3 + octabins","sup":"Borealis","min":0,"unit":"kg","qty":14720,"lots":[{"lot":"Saldo CW44.26","qty":14720,"silo":"Silo 3"}],"reg":{"n":28,"all":[["C1-260334","2026-11-17","Silo 3"],["C1-260286","2026-10-23","Silo 3"],["C1 - 260286","2026-10-12","Silo 3"],["C1 - 260257","2026-10-12","Silo 3"],["C1 - 260219","2026-09-15","Silo 3"],["C1-260185","2026-07-13","Silo 3"],["C - 260151","2026-06-30","Silo 3"],["C - 260151","2026-06-22","Silo 3"],["C-260151","2026-06-08","Silo 3"],["C-260151","2026-05-22","Silo 3"],["C1-260108","2026-05-12","Silo 3"],["C1-260108","2026-04-28","Silo 3"],["C1-260077/C1-260108","2026-04-27","Silo 3"],["C-260077","2026-04-01","Silo 3"],["C-260056","2026-03-13","Silo 3"],["C-260017","2026-03-04","Silo 3"],["C-260017","2026-02-19","Silo 3"],["C-260017","2026-02-05","Silo 3"],["C-250420","2026-02-05","Silo 3"],["C-260017","2026-01-28","Silo 3"],["C-250378","2025-12-19","Silo 3"],["C-250354","2025-12-04","Silo 3"],["C-250354","2025-11-21","Silo 3"],["C1-250226","2025-09-04","Silo 3"],["C1-250203","2025-09-04","Silo 3"],["C1-240077","2025-08-14","Silo 3"],["C1-250189","2025-08-14","Silo 3"],["C1-230455","2025-04-07","Silo 3"]]}},{"id":"m11","code":"PP-009","name":"MD231 U-8229","cat":"PP","grade":"Silo 5","sup":"Borealis","min":0,"unit":"kg","qty":25650,"lots":[{"lot":"Saldo CW44.26","qty":25650,"silo":"Silo 5"}],"reg":{"n":17,"all":[["4010004704","2026-11-09","Silo 5"],["4010004720","2026-10-19","Silo 5"],["4010004704","2026-10-07","Silo 5"],["4010004679","2026-09-16","Silo 5"],["4010004679","2026-07-14","Silo 5"],["4010004642","2026-06-24","Silo 5"],["4010004608","2026-05-15","Silo 5"],["4010004608","2026-04-21","Silo 5"],["4010004593","2026-03-30","Silo 5"],["4010004593","2026-03-13","Silo 5"],["4010004549","2026-02-09","Silo 5"],["4010004503","2025-12-15","Silo 5"],["4010004493","2025-11-14","Silo 5"],["4010004449","2025-08-14","Silo 5"],["P25204D-01","2025-04-07","Silo 5"],["C323060910","2024-11-13","Silo 5"],["31236300","2024-06-11","Silo 5"]]}},{"id":"m12","code":"T-010","name":"Hifax TYC 2137p","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":600,"lots":[{"lot":"ED16 41E32","qty":600,"silo":""}]},{"id":"m13","code":"T-011","name":"SAXENE PP 6590 TC12 BK102","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":250,"lots":[{"lot":"2372117+001","qty":250,"silo":""}]},{"id":"m14","code":"T-012","name":"Hifax TYC 459p ISPT","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":0,"lots":[]},{"id":"m15","code":"T-002","name":"PC/ABS BAYBLEND T85XF Daniel Morais","cat":"PC/ABS","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":2180,"lots":[{"lot":"Saldo CW44.26","qty":2180,"silo":""}]},{"id":"m16","code":"T-013","name":"FINALLOY MB 56/6 C16 ISPT","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":1000,"lots":[{"lot":"Saldo CW44.26","qty":1000,"silo":""}]},{"id":"m17","code":"T-002","name":"ASA Luran s778T ISPT","cat":"ASA","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":5300,"lots":[{"lot":"Saldo CW44.26","qty":5300,"silo":""}]},{"id":"m18","code":"T-014","name":"MD231 U-8229 ISPT","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":0,"lots":[]},{"id":"m19","code":"T-015","name":"Finalloy EBP 820/2 UC9B9 ISPT","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":2430,"lots":[{"lot":"Saldo CW44.26","qty":2430,"silo":""}]},{"id":"m20","code":"T-016","name":"EBP 820/2 C16","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":1000,"lots":[{"lot":"C325091399","qty":1000,"silo":""}]},{"id":"m21","code":"T-017","name":"Hifax TYC 2373p","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":0,"lots":[]},{"id":"m22","code":"T-018","name":"EBP 15X6H UC9B9/E","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":2020,"lots":[{"lot":"C323060910/C324010036","qty":2020,"silo":""}]},{"id":"m23","code":"T-019","name":"EBP 830/9 UC98","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":0,"lots":[]},{"id":"m24","code":"T-020","name":"MB56/6 C162 S1","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":900,"lots":[{"lot":"C324060985","qty":900,"silo":""}]},{"id":"m25","code":"T-021","name":"ineos (J.PIRES)","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":300,"lots":[{"lot":"C244700060","qty":300,"silo":""}]},{"id":"m26","code":"T-022","name":"LG LUPOY ER5007N","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":750,"lots":[{"lot":"25204D-01","qty":750,"silo":""}]},{"id":"m27","code":"T-003","name":"BAYBLEND X R35","cat":"PC/ABS","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":725,"lots":[{"lot":"11CB4K2790","qty":725,"silo":""}]},{"id":"m28","code":"T-023","name":"SABIC PP 8500 1000 193","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":1100,"lots":[{"lot":"103A454110","qty":1100,"silo":""}]},{"id":"m29","code":"T-024","name":"PP ISPLEN PM274 AT801","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":3000,"lots":[{"lot":"PP3585/PP6185","qty":3000,"silo":""}]},{"id":"m30","code":"T-025","name":"LUPOY HR5007AC","cat":"PP","grade":"Teste / reciclado","sup":"","min":0,"unit":"kg","qty":500,"lots":[{"lot":"P25226B-07","qty":500,"silo":""}]}],"moves":[{"t":1794830400000,"id":"m1","name":"FINALLOY PPC7810B NATURAL BRANCO","unit":"kg","type":"in","q":14400,"lot":"Saldo CW44.26","silo":"Silo 4","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m2","name":"FINALLOY PPC7810B+MB 56/6 UC9B9/3","unit":"kg","type":"in","q":6600,"lot":"Saldo CW44.26","silo":"Octabin","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m4","name":"FINALLOY MB 56/6 C16","unit":"kg","type":"in","q":8250,"lot":"Saldo CW44.26","silo":"Silo 6","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m5","name":"HIFAX TYC 459P (SILVER)","unit":"kg","type":"in","q":2200,"lot":"Saldo CW44.26","silo":"Octabin","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m6","name":"SABIC PP 108 MF10","unit":"kg","type":"in","q":24000,"lot":"Saldo CW44.26","silo":"Octabin","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m7","name":"MB 20MBTF","unit":"kg","type":"in","q":3300,"lot":"Saldo CW44.26","silo":"Octabin","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m8","name":"PC/ABS BAYBLEND T85XF 901510","unit":"kg","type":"in","q":8000,"lot":"Saldo CW44.26","silo":"Silo 7","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m9","name":"ASA LURAN S 778T SPF30","unit":"kg","type":"in","q":14600,"lot":"Saldo CW44.26","silo":"Silo 2","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m10","name":"DAPLEN EH104AE-9555","unit":"kg","type":"in","q":14720,"lot":"Saldo CW44.26","silo":"Silo 3","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m11","name":"MD231 U-8229","unit":"kg","type":"in","q":25650,"lot":"Saldo CW44.26","silo":"Silo 5","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m12","name":"Hifax TYC 2137p","unit":"kg","type":"in","q":600,"lot":"ED16 41E32","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m13","name":"SAXENE PP 6590 TC12 BK102","unit":"kg","type":"in","q":250,"lot":"2372117+001","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m15","name":"PC/ABS BAYBLEND T85XF Daniel Morais","unit":"kg","type":"in","q":2180,"lot":"Saldo CW44.26","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m16","name":"FINALLOY MB 56/6 C16 ISPT","unit":"kg","type":"in","q":1000,"lot":"Saldo CW44.26","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m17","name":"ASA Luran s778T ISPT","unit":"kg","type":"in","q":5300,"lot":"Saldo CW44.26","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m19","name":"Finalloy EBP 820/2 UC9B9 ISPT","unit":"kg","type":"in","q":2430,"lot":"Saldo CW44.26","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m20","name":"EBP 820/2 C16","unit":"kg","type":"in","q":1000,"lot":"C325091399","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m22","name":"EBP 15X6H UC9B9/E","unit":"kg","type":"in","q":2020,"lot":"C323060910/C324010036","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m24","name":"MB56/6 C162 S1","unit":"kg","type":"in","q":900,"lot":"C324060985","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m25","name":"ineos (J.PIRES)","unit":"kg","type":"in","q":300,"lot":"C244700060","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m26","name":"LG LUPOY ER5007N","unit":"kg","type":"in","q":750,"lot":"25204D-01","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m27","name":"BAYBLEND X R35","unit":"kg","type":"in","q":725,"lot":"11CB4K2790","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m28","name":"SABIC PP 8500 1000 193","unit":"kg","type":"in","q":1100,"lot":"103A454110","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m29","name":"PP ISPLEN PM274 AT801","unit":"kg","type":"in","q":3000,"lot":"PP3585/PP6185","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"},{"t":1794830400000,"id":"m30","name":"LUPOY HR5007AC","unit":"kg","type":"in","q":500,"lot":"P25226B-07","silo":"","note":"Saldo do inventário CW44.26 (16/11/2026)"}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n).toLocaleString("pt-PT",{maximumFractionDigits:3});
+const r3=n=>Math.round(n*1000)/1000;
+let S=null;
+try{const r=localStorage.getItem(KEY)||localStorage.getItem("inv-mp-v3");if(r)S=JSON.parse(r)}catch(e){}
+if(!S||!S.items||!S.items.length)S=JSON.parse(JSON.stringify(SEED));
+S.moves=S.moves||[];
+S.items.forEach(i=>{const sd=SEED.items.find(x=>x.code===i.code);if(sd&&sd.reg&&!(i.reg&&i.reg.all))i.reg=sd.reg;i.cat=i.cat==="MB"?"PP":i.cat==="ABS"?"PC/ABS":i.cat;if(!CL.includes(i.cat))i.cat="PP";
+  i.lots=(i.lots||[]).map(l=>({lot:l.lot,qty:l.qty,t:l.t,silo:l.silo||(/Silo \d/.exec(i.grade||"")||[""])[0]}))});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sched()}
+const status=i=>i.qty<=0?"out":"ok";
+const fd=v=>v?v.split("-").reverse().join("/"):"";
+let cur=null,mv=null;const OPEN=new Set();
+
+const kk=c=>c.replace("/","");
+function okf(i){const q=$("q").value.trim().toLowerCase(),f=$("flt").value;
+  return (!q||[i.name,i.code,i.grade,i.sup,...i.lots.map(l=>l.lot),...((i.reg&&i.reg.all)||[]).map(x=>x[0])].join(" ").toLowerCase().includes(q))&&(f==="all"||(f==="alert"?status(i)!=="ok":i.cat===f))}
+const visible=()=>S.items.filter(okf);
+let LD={list:[],q:""};
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+function cwWeek(s){const d=new Date(s+"T12:00:00"),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/864e5+1)/7)}
+const isoWeek=cwWeek;
+function wkOf(t){const d=new Date(t),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=u.getUTCDay()||7;u.setUTCDate(u.getUTCDate()+4-n);const w=Math.ceil(((u-new Date(Date.UTC(u.getUTCFullYear(),0,1)))/864e5+1)/7);return cwLabel(w,u.getUTCFullYear())}
+function lotT(i,l){if(l.t)return l.t;const m=S.moves.find(x=>x.id===i.id&&x.type==="in"&&x.lot===l.lot);if(m)return m.t;const r=((i.reg&&i.reg.all)||[]).find(x=>x[0]===l.lot&&x[1]);if(r)return new Date(r[1]+"T12:00:00").getTime();return Infinity}
+function lotsChrono(i,st){return st.map(l=>({...l,t:lotT(i,l)})).sort((a,b)=>a.t===b.t?0:!isFinite(a.t)?1:!isFinite(b.t)?-1:b.t-a.t)}
+function mcat(m){const it=S.items.find(x=>x.id===m.id);return it?kk(it.cat):""}
+function cwLabel(w,y){return `CW${String(w).padStart(2,"0")}.${String(y).slice(-2)}`}
+function lotsDialog(list,q,title){
+  LD={list,q};$("dlT").textContent=title;
+  const yrs=[...new Set(list.flatMap(i=>((i.reg&&i.reg.all)||[]).map(x=>x[1].slice(0,4))))].sort().reverse();
+  $("dlf").innerHTML=`<div><label for="fc">Tipo de material</label><select id="fc"><option value="">Todos</option>${CL.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label for="fa">Ano</label><select id="fa"><option value="">Todos</option>${yrs.map(y=>`<option>${y}</option>`).join("")}</select></div><div><label for="fmo">Mês</label><select id="fmo"><option value="">Todos</option>${MESES.map((m,k)=>`<option value="${k+1}">${m}</option>`).join("")}</select></div><div><label for="fw">CW</label><select id="fw"><option value="">Todas</option>${Array.from({length:53},(_,k)=>`<option value="${k+1}">CW${String(k+1).padStart(2,"0")}</option>`).join("")}</select></div>`;
+  ["fc","fa","fmo","fw"].forEach(id=>$(id).onchange=renderLots);
+  renderLots();$("dl").showModal();
+}
+function renderLots(){
+  const {list,q}=LD,ql=(q||"").toLowerCase(),ya=$("fa").value,mo=$("fmo").value,wk=$("fw").value,dated=!!(ya||mo||wk);
+  const dm=s=>(!ya||s.slice(0,4)===ya)&&(!mo||+s.slice(5,7)===+mo)&&(!wk||isoWeek(s)===+wk);
+  if(!dated){const rows=list.filter(i=>!$("fc").value||i.cat===$("fc").value).flatMap(i=>lotsChrono(i,i.lots.filter(l=>l.qty>0)).map(l=>({...l,n:i.name,c:i.cat})));
+    rows.sort((a,b)=>a.t===b.t?0:!isFinite(a.t)?1:!isFinite(b.t)?-1:b.t-a.t);
+    $("dlb").innerHTML=rows.length?`<table class="lt"><tr><th>Lote</th><th>Data</th><th>Semana</th><th>Silo</th><th>Peso (kg)</th></tr>${rows.map(l=>`<tr class="kc k-${kk(l.c)}"><td>${esc(l.lot)}<div class="meta"><span class="dot"></span>${esc(l.n)}</div></td><td>${isFinite(l.t)?new Date(l.t).toLocaleDateString("pt-PT"):""}</td><td>${isFinite(l.t)?wkOf(l.t):""}</td><td>${esc(l.silo||"")}</td><td>${fmt(l.qty)}</td></tr>`).join("")}</table>`:`<div class="empty">Sem lotes em stock.</div>`;return}
+  const parts=list.filter(i=>!$("fc").value||i.cat===$("fc").value).map(i=>{
+    const st=i.lots.filter(l=>l.qty>0),all=(i.reg&&i.reg.all)||[];
+    const hit=ql&&(all.some(x=>x[0].toLowerCase().includes(ql))||st.some(l=>l.lot.toLowerCase().includes(ql)));
+    const reg=all.filter(x=>(!hit||x[0].toLowerCase().includes(ql))&&dm(x[1]));
+    if(dated&&!reg.length)return "";
+    return `<div class="cls k-${kk(i.cat)}"><h2 style="font-size:1rem">${esc(i.name)}</h2><span class="meta">${i.cat} · ${fmt(i.qty)} kg em stock</span></div>`
+     +(!dated?(st.length?`<table class="lt"><tr><th>Lote</th><th>Data</th><th>Semana</th><th>Silo</th><th>Peso (kg)</th></tr>${lotsChrono(i,st).map(l=>`<tr><td>${esc(l.lot)}</td><td>${isFinite(l.t)?new Date(l.t).toLocaleDateString("pt-PT"):""}</td><td>${isFinite(l.t)?wkOf(l.t):""}</td><td>${esc(l.silo||"")}</td><td>${fmt(l.qty)}</td></tr>`).join("")}</table>`:`<div class="meta">Sem lotes em stock.</div>`):"")
+     +(reg.length?`<div class="meta" style="margin-top:8px">Registo de lotes${dated?" no período":""}: ${reg.length}${reg.length<all.length?" de "+all.length:""}</div><table class="lt"><tr><th>Lote</th><th>Data</th><th>CW</th><th>Silo</th></tr>${reg.slice(0,60).map(x=>`<tr><td>${esc(x[0])}</td><td>${fd(x[1])}</td><td>${cwLabel(isoWeek(x[1]),x[1].slice(0,4))}</td><td>${esc(x[2]||"")}</td></tr>`).join("")}</table>${reg.length>60?`<div class="meta">A mostrar os 60 mais recentes.</div>`:""}`:"");
+  }).filter(Boolean);
+  $("dlb").innerHTML=parts.length?parts.join(""):`<div class="empty">Nenhum lote encontrado para este período.</div>`;
+}
+function render(){renderSilos();
+  const tot=c=>S.items.filter(i=>i.cat===c).reduce((a,i)=>a+i.qty,0);
+  $("stats").innerHTML=CL.map(c=>`<div class="stat k k-${kk(c)}"><b>${fmt(tot(c))}</b><span>${c} em stock (kg)</span></div>`).join("");
+  const ok=okf;
+  const card=i=>{const s=status(i);
+    return `<article class="item ${s} k-${kk(i.cat)}"><div><h3>${esc(i.name)}</h3><div class="meta">${esc([i.grade,i.code,i.sup].filter(Boolean).join(" · "))}· ${i.lots.filter(l=>l.qty>0).length} lote(s) em stock</div>${s==="out"?`<div class="tag">Sem stock</div>`:""}</div>
+    <div class="qty">${fmt(i.qty)} <small>kg</small></div>
+    <div class="acts"><button class="sm" data-a="up" data-id="${i.id}">Atualizar</button><button class="sm" data-a="lot" data-id="${i.id}">Lotes</button><button class="sm" data-a="ed" data-id="${i.id}">Editar</button></div></article>`};
+  let h="";
+  for(const c of CL){const rows=S.items.filter(i=>i.cat===c&&ok(i));if(!rows.length)continue;
+    const op=OPEN.has(c)||!!$("q").value.trim()||$("flt").value==="alert";
+    h+=`<details class="grp k-${kk(c)}"${op?" open":""}><summary class="grp-h" data-c="${c}"><h2>${c}</h2><span class="meta">${rows.length} materiais · ${fmt(rows.reduce((a,i)=>a+i.qty,0))} kg</span></summary>${rows.map(card).join("")}</details>`}
+  $("list").innerHTML=h||`<div class="empty">${S.items.length?"Nenhum material encontrado com esse filtro.":"Nenhum material registado. Toque em “Novo material” para começar."}</div>`;
+  const ms=[...S.moves].reverse().slice(0,200);
+  $("hist").innerHTML=ms.length?ms.map(m=>`<div class="mov${mcat(m)?" kc k-"+mcat(m):""}"><div><b>${mcat(m)?'<span class="dot"></span>':""}${esc(m.name)}</b><div class="meta">${m.src==="upd"?"Atualização · ":""}${new Date(m.t).toLocaleString("pt-PT")} · ${wkOf(m.t)}${m.lot?" — lote "+esc(m.lot):""}${m.silo?" — "+esc(m.silo):""}</div></div><div class="${m.type==="in"?"in":"outc"}">${m.type==="in"?"+":"−"}${fmt(m.q)} kg</div></div>`).join(""):`<div class="empty">Nenhum movimento registado ainda.</div>`;
+}
+function renderSilos(){
+  const act=!!$("q").value.trim()||$("flt").value!=="all",items=S.items.filter(okf),names=[...SILOS];
+  S.items.forEach(i=>i.lots.forEach(l=>{const n=l.silo||"Sem silo";if(l.qty>0&&!names.includes(n))names.push(n)}));
+  const cards=names.map(n=>{
+    const rows=items.map(i=>({i,ls:i.lots.filter(l=>l.qty>0&&(l.silo||"Sem silo")===n)})).filter(r=>r.ls.length);
+    if(!rows.length&&act)return "";
+    const tot=rows.reduce((a,r)=>a+r.ls.reduce((b,l)=>b+l.qty,0),0);
+    return `<article class="silo"><header><h3>${esc(n)}</h3><b>${fmt(tot)} kg</b></header>`+(rows.length?rows.map(r=>`<div class="srow k-${kk(r.i.cat)}"><div><div class="sn">${esc(r.i.name)}</div><div class="meta">${r.ls.map(l=>esc(l.lot)+" · "+fmt(l.qty)+" kg").join(" | ")}</div></div><span class="sq">${fmt(r.ls.reduce((a,l)=>a+l.qty,0))} kg</span></div>`).join(""):`<div class="meta">Vazio</div>`)+`</article>`;
+  }).filter(Boolean);
+  $("silos").innerHTML=cards.length?`<div class="sgrid">${cards.join("")}</div>`:`<div class="empty">Nenhum material encontrado nos silos.</div>`;
+}
+function tab(n){[1,2,3].forEach(k=>$("t"+k).setAttribute("aria-selected",k===n));$("list").hidden=n!==1;$("hist").hidden=n!==2;$("silos").hidden=n!==3}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);$("q").oninput=render;$("flt").onchange=render;
+
+function openItem(id){
+  cur=S.items.find(i=>i.id===id)||null;
+  $("dmT").textContent=cur?"Editar material":"Novo material";
+  $("fk").value=cur?.cat||"PP";$("fn").value=cur?.name||"";$("fs").value=cur?.sup||"";
+  $("fq").value="";$("fl").value="";$("fqw").hidden=!!cur;$("fdel").hidden=!cur;$("fe").textContent="";$("fmw").hidden=!!cur;$("fsi").innerHTML=SILOS.map(x=>`<option>${x}</option>`).join("");fillNew();
+  $("dm").showModal();
+}
+function fillNew(){const list=S.items.filter(i=>i.cat===$("fk").value);
+  $("fmt").innerHTML=`<option value="__n">+ Novo material…</option>`+list.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");newChg()}
+function newChg(){const id=$("fmt").value,it=S.items.find(i=>i.id===id);
+  $("fnw").hidden=!cur&&id!=="__n";$("fnl").textContent=cur?"Material":"Nome do novo material";
+  if(!cur){$("fs").value=it?it.sup||"":"";if(it){const m=/Silo \d/.exec(it.grade||"");$("fsi").value=m?m[0]:(it.lots.find(l=>SILOS.includes(l.silo))||{silo:"Octabin"}).silo}}}
+$("fk").onchange=fillNew;$("fmt").onchange=newChg;
+$("add").onclick=()=>openItem();
+$("fcancel").onclick=()=>$("dm").close();
+const newCode=cat=>{let k=S.items.filter(i=>i.cat===cat).length+1,c;for(;;k++){c=cat.replace("/","")+"-"+String(k).padStart(3,"0");if(!S.items.some(i=>i.code===c))return c}};
+$("fm").onsubmit=e=>{
+  e.preventDefault();
+  const sel=$("fmt").value,name=$("fn").value.trim(),qty=r3(parseFloat($("fq").value)||0),lot=$("fl").value.trim(),silo=$("fsi").value,sup=$("fs").value.trim(),err=m=>{$("fe").textContent=m};
+  if(cur){if(!name)return err("Indique o nome do material.");Object.assign(cur,{name,cat:$("fk").value,sup});save();$("dm").close();render();return}
+  const ex=sel!=="__n"?S.items.find(i=>i.id===sel):null;
+  if(!ex&&!name)return err("Indique o nome do material.");
+  if(qty<0)return err("Utilize apenas valores positivos.");
+  if(ex&&!(qty>0))return err("Indique o peso da entrada.");
+  if(qty>0&&!lot)return err("Indique o lote.");
+  let it=ex;
+  if(!it){const cat=$("fk").value;it={id:"i"+Date.now(),name,cat,code:newCode(cat),grade:"",sup,min:0,unit:"kg",qty:0,lots:[]};S.items.push(it)}
+  else if(sup)it.sup=sup;
+  if(qty>0){const L=it.lots.find(l=>l.lot===lot&&l.silo===silo);if(L)L.qty=r3(L.qty+qty);else it.lots.push({lot,qty,silo});
+    it.qty=r3(it.lots.reduce((a,l)=>a+l.qty,0));S.moves.push({t:Date.now(),id:it.id,name:it.name,unit:"kg",type:"in",q:qty,lot,silo})}
+  save();$("dm").close();render();
+};
+$("fdel").onclick=()=>{
+  if(cur&&confirm("Eliminar “"+cur.name+"”? O histórico de movimentos será mantido.")){S.items=S.items.filter(i=>i!==cur);save();$("dm").close();render()}
+};
+
+$("list").onclick=e=>{
+  const sm=e.target.closest("summary");if(sm){e.preventDefault();const c=sm.dataset.c;if(OPEN.has(c))OPEN.delete(c);else OPEN.add(c);return render()}
+  const b=e.target.closest("button");if(!b)return;
+  const it=S.items.find(i=>i.id===b.dataset.id);
+  if(b.dataset.a==="ed")return openItem(b.dataset.id);
+  if(b.dataset.a==="lot")return lotsDialog([it],$("q").value.trim(),"Lotes");
+  if(b.dataset.a==="up")return openUpd(it);
+  if(b.dataset.a==="in")return openEntry(it);
+  mv={item:it,type:"out"};
+  $("dvT").textContent="Saída — "+it.name;$("vq").value="";$("ve").textContent="";
+  $("vlo").innerHTML=`<option value="">Automático (lote mais antigo primeiro)</option>`+it.lots.map((l,k)=>l.qty>0?`<option value="${k}">${esc(l.lot)} — ${fmt(l.qty)} kg${l.silo?" — "+esc(l.silo):""}</option>`:"").join("");
+  $("dv").showModal();$("vq").focus();
+};
+function fillMats(selId){const list=S.items.filter(i=>i.cat===$("ek").value);
+  $("em").innerHTML=list.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("")+`<option value="__n">+ Novo material…</option>`;
+  if(selId&&list.some(i=>i.id===selId))$("em").value=selId;matChg()}
+function matChg(){$("en2").hidden=$("em").value!=="__n";const it=S.items.find(i=>i.id===$("em").value);
+  if(it){$("es").value=it.sup||"";const m=/Silo \d/.exec(it.grade||"");$("esi").value=m?m[0]:(it.lots.find(l=>SILOS.includes(l.silo))||{silo:"Octabin"}).silo}else $("es").value=""}
+function openEntry(it){$("esi").innerHTML=SILOS.map(s=>`<option>${s}</option>`).join("");
+  $("ek").value=it?it.cat:"PP";$("eq").value="";$("el").value="";$("ee").textContent="";$("en2").value="";fillMats(it&&it.id);const n=Date.now();$("er").textContent="Fica registado automaticamente: "+new Date(n).toLocaleString("pt-PT")+" · "+wkOf(n);$("de").showModal()}
+$("ek").onchange=()=>fillMats();$("em").onchange=matChg;$("en").onclick=()=>openEntry();$("ecancel").onclick=()=>$("de").close();
+$("fe2").onsubmit=e=>{
+  e.preventDefault();
+  const q=r3(parseFloat($("eq").value)),lot=$("el").value.trim(),silo=$("esi").value,sup=$("es").value.trim();
+  if(!(q>0)){$("ee").textContent="Indique um peso superior a zero.";return}
+  if(!lot){$("ee").textContent="Indique o lote.";return}
+  let it;
+  if($("em").value==="__n"){const name=$("en2").value.trim();if(!name){$("ee").textContent="Indique o nome do novo material.";return}
+    const cat=$("ek").value;it={id:"i"+Date.now(),name,cat,code:newCode(cat),grade:"",sup,min:0,unit:"kg",qty:0,lots:[]};S.items.push(it)}
+  else it=S.items.find(i=>i.id===$("em").value);
+  if(!it){$("ee").textContent="Escolha o material.";return}
+  if(sup)it.sup=sup;
+  const now=Date.now();
+  const L=it.lots.find(l=>l.lot===lot&&l.silo===silo);if(L)L.qty=r3(L.qty+q);else it.lots.push({lot,qty:q,silo,t:now});
+  it.qty=r3(it.lots.reduce((a,l)=>a+l.qty,0));
+  S.moves.push({t:now,id:it.id,name:it.name,unit:"kg",type:"in",q,lot,silo});
+  save();$("de").close();render();
+};
+function aChg(){const it=S.items.find(i=>i.id===$("am").value);$("aa").value="";$("ae").textContent="";$("ah").textContent=it?"Stock registado: "+fmt(it.qty)+" kg":"Sem materiais nesta classe."}
+function fillAMats(){const list=S.items.filter(i=>i.cat===$("ak").value);$("am").innerHTML=list.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");aChg()}
+$("atz").onclick=()=>{$("ak").value="PP";fillAMats();const n=Date.now();$("ar").textContent="Fica registado automaticamente: "+new Date(n).toLocaleString("pt-PT")+" · "+wkOf(n);$("da").showModal()};
+$("ak").onchange=fillAMats;$("am").onchange=aChg;$("acancel").onclick=()=>$("da").close();
+$("fa").onsubmit=e=>{
+  e.preventDefault();
+  const it=S.items.find(i=>i.id===$("am").value);if(!it){$("ae").textContent="Escolha o material.";return}
+  const real=r3(parseFloat($("aa").value));
+  if(!(real>=0)){$("ae").textContent="Indique o stock real (zero ou mais).";return}
+  if(real>it.qty){$("ae").textContent="O stock real ("+fmt(real)+" kg) é superior ao registado ("+fmt(it.qty)+" kg). Para somar material use Entrada de material.";return}
+  let rest=r3(it.qty-real);const diff=rest;
+  if(diff>0){const ls=[],ss=[];for(const l of it.lots){if(rest<=0)break;if(l.qty<=0)continue;const x=Math.min(l.qty,rest);l.qty=r3(l.qty-x);rest=r3(rest-x);ls.push(l.lot);if(l.silo&&!ss.includes(l.silo))ss.push(l.silo)}
+    it.lots=it.lots.filter(l=>l.qty>0);it.qty=r3(it.lots.reduce((a,l)=>a+l.qty,0));
+    S.moves.push({t:Date.now(),id:it.id,name:it.name,unit:"kg",type:"out",q:diff,lot:ls.join(", "),silo:ss.join(", "),src:"upd"});save()}
+  $("da").close();render();
+};
+$("lt").onclick=()=>{const q=$("q").value.trim();lotsDialog(visible(),q,q?"Lotes: "+q:"Lotes")};
+$("dlx").onclick=()=>$("dl").close();$("dlx2").onclick=()=>$("dl").close();
+$("vcancel").onclick=()=>$("dv").close();
+$("fv").onsubmit=e=>{
+  e.preventDefault();
+  const q=r3(parseFloat($("vq").value)),it=mv.item;let lot="",silo="";
+  if(!(q>0)){$("ve").textContent="Indique um peso superior a zero.";return}
+  if(q>it.qty){$("ve").textContent="Saldo insuficiente: há apenas "+fmt(it.qty)+" kg em stock.";return}
+  const sel=$("vlo").value;
+  if(sel!==""){const L=it.lots[+sel];if(q>L.qty){$("ve").textContent="O lote "+L.lot+" tem apenas "+fmt(L.qty)+" kg.";return}L.qty=r3(L.qty-q);lot=L.lot;silo=L.silo}
+  else{let rest=q;const ls=[],ss=[];for(const l of it.lots){if(rest<=0)break;if(l.qty<=0)continue;const x=Math.min(l.qty,rest);l.qty=r3(l.qty-x);rest=r3(rest-x);ls.push(l.lot);if(l.silo&&!ss.includes(l.silo))ss.push(l.silo)}lot=ls.join(", ");silo=ss.join(", ")}
+  it.lots=it.lots.filter(l=>l.qty>0);it.qty=r3(it.lots.reduce((a,l)=>a+l.qty,0));
+  S.moves.push({t:Date.now(),id:it.id,name:it.name,unit:"kg",type:"out",q,lot,silo});
+  save();$("dv").close();render();
+};
+
+let DL=null;
+(async()=>{try{DL=await claude.use("downloads")}catch(e){}if(!DL)["xl","csv"].forEach(i=>$(i).hidden=true)})();
+async function saveFile(name,data){
+  if(!DL)return alert("Transferência indisponível nesta vista.");
+  try{await DL.save({filename:name,data})}catch(e){if(!e||e.code!=="declined")alert("Não foi possível guardar o ficheiro.")}
+}
+const pad=n=>String(n).padStart(2,"0");
+function iso(v){
+  if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+432e5);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  const s=String(v||"").trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m)return m[3]+"-"+pad(m[2])+"-"+pad(m[1]);
+  return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):"";
+}
+$("xl").onclick=async()=>{
+  if(typeof ExcelJS==="undefined")return alert("A biblioteca do Excel não carregou. Verifique a ligação e tente de novo.");
+  try{
+  const COL={PP:"2563EB","PC/ABS":"EA7A2B",ASA:"8B5CF6"},NAVY="0F1720",FN="Calibri",FF="Segoe UI, Arial, sans-serif";
+  const byId=Object.fromEntries(S.items.map(i=>[i.id,i]));
+  const tot=c=>S.items.filter(i=>i.cat===c).reduce((a,i)=>a+i.qty,0),all=CL.reduce((a,c)=>a+tot(c),0);
+  const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:"FF"+c}});
+  const thin={style:"thin",color:{argb:"FFE5E8EC"}},bord={top:thin,bottom:thin,left:thin,right:thin};
+  const NF="#,##0.0##";
+  /* ---------- gráficos (desenhados em canvas e inseridos como imagem) ---------- */
+  const cv=(w,h)=>{const c=document.createElement("canvas");c.width=w*2;c.height=h*2;const x=c.getContext("2d");x.scale(2,2);x.fillStyle="#fff";x.fillRect(0,0,w,h);x.strokeStyle="#e5e8ec";x.lineWidth=1;x.strokeRect(.5,.5,w-1,h-1);return [c,x]};
+  const ttl=(x,t)=>{x.fillStyle="#0f1720";x.font="700 15px "+FF;x.textAlign="left";x.fillText(t,16,28)};
+  const none=(x,c)=>{x.fillStyle="#6a7482";x.font="14px "+FF;x.textAlign="left";x.fillText("Sem dados para mostrar",16,72);return c.toDataURL("image/png")};
+  const donut=()=>{const W=560,H=300,[c,x]=cv(W,H);ttl(x,"Stock por classe (kg)");
+    const d=CL.map(k=>({k,v:tot(k)})),cx=150,cy=168,R=100,r=62;let a0=-Math.PI/2;
+    d.forEach(p=>{if(!p.v)return;const a1=a0+p.v/all*Math.PI*2;x.beginPath();x.arc(cx,cy,R,a0,a1);x.arc(cx,cy,r,a1,a0,true);x.closePath();x.fillStyle="#"+COL[p.k];x.fill();x.strokeStyle="#fff";x.lineWidth=2;x.stroke();a0=a1});
+    x.textAlign="center";x.fillStyle="#0f1720";x.font="800 20px "+FF;x.fillText(fmt(all),cx,cy+4);x.font="12px "+FF;x.fillStyle="#6a7482";x.fillText("kg total",cx,cy+22);
+    x.textAlign="left";d.forEach((p,k)=>{const y=110+k*54;x.fillStyle="#"+COL[p.k];x.fillRect(300,y-14,14,14);x.fillStyle="#0f1720";x.font="700 15px "+FF;x.fillText(p.k,322,y);x.font="13px "+FF;x.fillStyle="#6a7482";x.fillText(fmt(p.v)+" kg · "+(all?Math.round(p.v/all*100):0)+"%",322,y+20)});
+    return c.toDataURL("image/png")};
+  const bars=(t,items)=>{const W=560,H=300,[c,x]=cv(W,H);ttl(x,t);if(!items.length)return none(x,c);
+    const mx=Math.max(...items.map(i=>i.v))||1,top=48,rh=(H-top-14)/items.length,lx=176,bw=W-lx-86;
+    items.forEach((it,k)=>{const y=top+k*rh,bh=Math.min(24,rh-8);
+      x.fillStyle="#3a4350";x.font="12px "+FF;x.textAlign="right";x.fillText(it.label.length>26?it.label.slice(0,25)+"…":it.label,lx-10,y+bh/2+4);
+      x.fillStyle="#eef1f5";x.fillRect(lx,y,bw,bh);x.fillStyle="#"+it.color;x.fillRect(lx,y,Math.max(2,bw*it.v/mx),bh);
+      x.textAlign="left";x.fillStyle="#0f1720";x.font="700 12px "+FF;x.fillText(fmt(it.v),lx+bw+8,y+bh/2+4)});
+    return c.toDataURL("image/png")};
+  const month=()=>{const W=560,H=300,[c,x]=cv(W,H);ttl(x,"Entradas e saídas por mês (kg)");
+    const m={};S.moves.forEach(v=>{const d=new Date(v.t),k=d.getFullYear()+"-"+pad(d.getMonth()+1);(m[k]=m[k]||{i:0,o:0})[v.type==="in"?"i":"o"]+=v.q});
+    const ks=Object.keys(m).sort().slice(-6);if(!ks.length)return none(x,c);
+    const mx=Math.max(...ks.map(k=>Math.max(m[k].i,m[k].o)))||1,L=64,B=H-36,T=56,pw=(W-L-16)/ks.length;
+    x.font="11px "+FF;for(let g=0;g<=4;g++){const y=B-(B-T)*g/4;x.strokeStyle="#e5e8ec";x.beginPath();x.moveTo(L,y);x.lineTo(W-12,y);x.stroke();x.fillStyle="#6a7482";x.textAlign="right";x.fillText(fmt(Math.round(mx*g/4)),L-6,y+4)}
+    ks.forEach((k,j)=>{const x0=L+j*pw+pw*.16,bw=pw*.34,hi=(B-T)*m[k].i/mx,ho=(B-T)*m[k].o/mx;
+      x.fillStyle="#15803d";x.fillRect(x0,B-hi,bw,hi);x.fillStyle="#d92d20";x.fillRect(x0+bw+3,B-ho,bw,ho);
+      x.fillStyle="#3a4350";x.textAlign="center";x.font="11px "+FF;x.fillText(k.slice(5)+"/"+k.slice(2,4),x0+bw,B+18)});
+    x.textAlign="left";x.fillStyle="#15803d";x.fillRect(W-170,16,12,12);x.fillStyle="#3a4350";x.font="12px "+FF;x.fillText("Entradas",W-153,26);x.fillStyle="#d92d20";x.fillRect(W-92,16,12,12);x.fillStyle="#3a4350";x.fillText("Saídas",W-75,26);
+    return c.toDataURL("image/png")};
+  const siloT={};S.items.forEach(i=>i.lots.forEach(l=>{if(l.qty>0){const n=l.silo||"Sem silo";siloT[n]=(siloT[n]||0)+l.qty}}));
+  const siloItems=Object.keys(siloT).map(n=>({label:n,v:siloT[n],color:"0EA5A4"}));
+  const topItems=[...S.items].filter(i=>i.qty>0).sort((a,b)=>b.qty-a.qty).slice(0,8).map(i=>({label:i.name,v:i.qty,color:COL[i.cat]||"6A7482"}));
+  /* ---------- livro ---------- */
+  const wb=new ExcelJS.Workbook();wb.creator="Inventário de matéria-prima";wb.created=new Date();
+  const ws=wb.addWorksheet("Painel",{properties:{tabColor:{argb:"FF"+NAVY}},views:[{showGridLines:false}]});
+  for(let k=1;k<=12;k++)ws.getColumn(k).width=13;
+  ws.mergeCells("A1:L2");const t=ws.getCell("A1");t.value="Inventário de matéria-prima";t.font={name:FN,size:24,bold:true,color:{argb:"FFFFFFFF"}};t.alignment={vertical:"middle",horizontal:"left",indent:1};
+  for(let r=1;r<=2;r++)for(let k=1;k<=12;k++)ws.getRow(r).getCell(k).fill=fill(NAVY);
+  ws.getRow(1).height=24;ws.getRow(2).height=24;
+  ws.mergeCells("A3:L3");const sb=ws.getCell("A3");const now=new Date();
+  sb.value="Atualizado em "+fd(iso(now))+" às "+pad(now.getHours())+":"+pad(now.getMinutes())+"  ·  PP, PC/ABS e ASA";sb.font={name:FN,size:11,color:{argb:"FF6A7482"},italic:true};sb.alignment={indent:1,vertical:"middle"};
+  for(let k=1;k<=12;k++)ws.getRow(3).getCell(k).fill=fill("F3F4F6");ws.getRow(3).height=22;
+  const cards=[["Materiais",S.items.length,"referências registadas",NAVY,false],...CL.map(c=>[c+" em stock",tot(c),S.items.filter(i=>i.cat===c).length+" materiais · "+(all?Math.round(tot(c)/all*100):0)+"% do total",COL[c],true])];
+  cards.forEach((cd,k)=>{const c0=k*3+1,c1=c0+2;
+    [5,6,7].forEach(r=>ws.mergeCells(r,c0,r,c1));
+    const a=ws.getCell(5,c0),b=ws.getCell(6,c0),d=ws.getCell(7,c0);
+    a.value=cd[0];a.font={name:FN,size:11,bold:true,color:{argb:"FFFFFFFF"}};a.alignment={vertical:"middle",horizontal:"left",indent:1};
+    b.value=cd[1];b.numFmt=cd[4]?'#,##0.0## "kg"':"0";b.font={name:FN,size:26,bold:true,color:{argb:"FF"+cd[3]}};b.alignment={vertical:"middle",horizontal:"left",indent:1};
+    d.value=cd[2];d.font={name:FN,size:10,color:{argb:"FF6A7482"}};d.alignment={vertical:"middle",horizontal:"left",indent:1};
+    for(let q=c0;q<=c1;q++){ws.getCell(5,q).fill=fill(cd[3]);ws.getCell(6,q).fill=fill("F8FAFC");ws.getCell(7,q).fill=fill("F8FAFC")}
+  });
+  ws.getRow(5).height=24;ws.getRow(6).height=44;ws.getRow(7).height=22;
+  const add=(b64,col,row)=>ws.addImage(wb.addImage({base64:b64,extension:"png"}),{tl:{col,row},ext:{width:560,height:300}});
+  add(donut(),0,8);add(bars("Stock por silo (kg)",siloItems),6,8);
+  add(bars("Top materiais em stock (kg)",topItems),0,24);add(month(),6,24);
+  ws.getCell("A41").value="Os dados completos estão nas folhas Materiais, Movimentos e Stock por lote.";ws.getCell("A41").font={name:FN,size:10,italic:true,color:{argb:"FF6A7482"}};
+  /* ---------- folhas de dados ---------- */
+  const sheet=(name,rows,w,hr,tab)=>{
+    const s=wb.addWorksheet(name,{properties:{tabColor:{argb:"FF"+tab}},views:[{state:"frozen",ySplit:hr,showGridLines:false}]});
+    rows.forEach(r=>s.addRow(r));w.forEach((n,k)=>s.getColumn(k+1).width=n);
+    const h=s.getRow(hr);h.height=26;for(let n=1;n<=w.length;n++){const c=h.getCell(n);c.fill=fill(NAVY);c.font={name:FN,size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"left",indent:n===1?1:0}}
+    for(let r=hr+1;r<=s.rowCount;r++)for(let n=1;n<=w.length;n++){const c=s.getRow(r).getCell(n);c.border=bord;c.font={name:FN,size:11};c.alignment={vertical:"middle"};if((r-hr)%2===0)c.fill=fill("F8FAFC")}
+    if(hr>1){s.getCell("A1").font={name:FN,size:18,bold:true,color:{argb:"FF"+NAVY}};s.getCell("A2").font={name:FN,size:10,italic:true,color:{argb:"FF6A7482"}};s.getRow(1).height=28}
+    s.autoFilter={from:{row:hr,column:1},to:{row:hr,column:w.length}};return s};
+  const mat=[["Registo de materiais"],["Dados a partir da linha 5."],[],["Código","Material","Classe","Grade / cor","Fornecedor","","","Stock mínimo (kg)"],...S.items.map(i=>[i.code,i.name,i.cat,i.grade||"",i.sup||"","","",i.min])];
+  const sm=sheet("Materiais",mat,[12,40,10,22,20,4,4,16],4,"2563EB");
+  for(let r=5;r<=sm.rowCount;r++){const c=sm.getRow(r).getCell(3),k=c.value;if(COL[k]){c.font={name:FN,size:11,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill(COL[k]);c.alignment={horizontal:"center",vertical:"middle"}}}
+  const mov=[["Entradas e saídas"],["Quantidades em kg. A última coluna guarda o silo."],[],["Data","Tipo","Código","Material","Lote","","Quantidade","Em","Quantidade (kg)","","Silo"],
+    ...S.moves.map(m=>{const it=byId[m.id],d=new Date(m.t);return [new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),m.type==="in"?"Entrada":"Saída",it?it.code:m.name,m.name,m.lot||"","",m.q,"kg",m.q,"",m.silo||""]})];
+  const sv=sheet("Movimentos",mov,[13,11,12,40,22,4,13,6,16,4,12],4,"15803D");
+  for(let r=5;r<=sv.rowCount;r++){const row=sv.getRow(r);row.getCell(1).numFmt="dd/mm/yyyy";row.getCell(7).numFmt=NF;row.getCell(9).numFmt=NF;
+    const b=row.getCell(2),en=b.value==="Entrada";b.font={name:FN,size:11,bold:true,color:{argb:en?"FF15803D":"FFD92D20"}}}
+  const est=[["Classe","Código","Material","Lote","Silo","Saldo do lote (kg)"],...S.items.flatMap(i=>i.lots.filter(l=>l.qty>0).map(l=>[i.cat,i.code,i.name,l.lot,l.silo||"",l.qty]))];
+  const se=sheet("Stock por lote",est,[11,12,40,22,14,18],1,"EA7A2B");
+  for(let r=2;r<=se.rowCount;r++){const row=se.getRow(r),k=row.getCell(1).value;if(COL[k]){const c=row.getCell(1);c.font={name:FN,size:11,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill(COL[k]);c.alignment={horizontal:"center",vertical:"middle"}}row.getCell(6).numFmt=NF}
+  if(se.rowCount>1){const tr=se.addRow(["","","TOTAL","","",{formula:"SUBTOTAL(109,F2:F"+se.rowCount+")"}]);for(let n=1;n<=6;n++){const c=tr.getCell(n);c.fill=fill("E5E8EC");c.font={name:FN,size:11,bold:true};c.border=bord}tr.getCell(6).numFmt=NF}
+  const buf=await wb.xlsx.writeBuffer();
+  saveFile("inventario-materia-prima-"+iso(new Date())+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  }catch(err){alert("Não foi possível criar o Excel: "+err.message)}
+};
+$("imp").onclick=()=>$("xf").click();
+$("xf").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    if(typeof XLSX==="undefined")throw new Error("A biblioteca do Excel não carregou.");
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+    const rows=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,range:4,raw:true,defval:""}):[];
+    const T=v=>String(v??"").trim();
+    const mats=rows("Materiais").filter(r=>T(r[0]));
+    if(!mats.length)throw new Error("A aba Materiais não tem dados (cabeçalho na linha 4, dados a partir da linha 5).");
+    if(!confirm("Importar "+mats.length+" materiais e substituir os dados atuais do app?"))return;
+    const t0=Date.now();
+    const items=mats.map((r,k)=>{let c=T(r[2]).toUpperCase();c=c==="MB"?"PP":c==="ABS"?"PC/ABS":c;
+      const old=S.items.find(x=>x.code===T(r[0]));
+      return {id:"i"+t0+k,code:T(r[0]),name:T(r[1])||T(r[0]),cat:CL.includes(c)?c:"PP",grade:T(r[3]),sup:T(r[4]),min:parseFloat(r[7])||0,unit:"kg",qty:0,lots:[],reg:old?old.reg:undefined}});
+    const mvs=rows("Movimentos").filter(r=>T(r[2])&&/^(entrada|sa[ií]da)/i.test(T(r[1]))).map(r=>({r,d:iso(r[0])})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    const moves=[];let skipped=0;
+    for(const {r,d} of mvs){
+      const it=items.find(i=>i.code===T(r[2]));const inn=/^entrada/i.test(T(r[1]));
+      const q=r3(parseFloat(r[6])||0);
+      if(!it||!(q>0)){skipped++;continue}
+      const lot=T(r[4])||(inn?"Sem lote":""),silo=(/Silo \d|Octabin/i.exec(T(r[10]))||[""])[0];
+      if(inn){const L=it.lots.find(l=>l.lot===lot&&l.silo===silo);if(L)L.qty=r3(L.qty+q);else it.lots.push({lot,qty:q,silo})}
+      else{let rest=q;const order=[...it.lots.filter(l=>l.lot===lot&&l.qty>0),...it.lots.filter(l=>l.lot!==lot&&l.qty>0)];
+        for(const l of order){if(rest<=0)break;const x=Math.min(l.qty,rest);l.qty=r3(l.qty-x);rest=r3(rest-x)}}
+      moves.push({t:d?new Date(d+"T12:00:00").getTime():Date.now(),id:it.id,name:it.name,unit:"kg",type:inn?"in":"out",q,lot,silo});
+    }
+    items.forEach(i=>{i.lots=i.lots.filter(l=>l.qty>0);i.qty=r3(i.lots.reduce((a,l)=>a+l.qty,0))});
+    S={items,moves};save();render();
+    alert("Importado: "+items.length+" materiais e "+moves.length+" movimentos."+(skipped?" "+skipped+" linhas ignoradas (código não registado ou quantidade inválida).":""));
+  }catch(err){alert("Falha na importação: "+err.message)}
+};
+$("csv").onclick=()=>{
+  const h=["Código","Material","Classe","Stock (kg)","Mínimo (kg)","Situação","Fornecedor","Lotes (lote, kg, silo)"];
+  const st={ok:"OK",low:"Abaixo do mínimo",out:"Sem stock"};
+  const c=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv="\ufeff"+[h,...S.items.map(i=>[i.code,i.name+(i.grade?" - "+i.grade:""),i.cat,i.qty,i.min,st[status(i)],i.sup,i.lots.map(l=>l.lot+", "+l.qty+" kg, "+l.silo).join(" | ")])].map(r=>r.map(c).join(";")).join("\n");
+  saveFile("inventario.csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));
+};
+let upIt=null;
+function openUpd(it){upIt=it;$("duT").textContent="Atualizar stock · "+it.name;$("ue").textContent="";
+  $("ub").innerHTML=it.lots.length?it.lots.map((l,k)=>{const ops=[...(l.silo?[]:[""]),...SILOS,...(l.silo&&!SILOS.includes(l.silo)?[l.silo]:[])];
+    return `<div class="urow"><div class="un">${esc(l.lot)}</div><select class="us">${ops.map(s=>`<option value="${esc(s)}"${s===(l.silo||"")?" selected":""}>${esc(s||"Sem silo")}</option>`).join("")}</select><input type="number" min="0" step="any" class="uq" value="${l.qty}"></div>`}).join(""):`<div class="meta">Este material ainda não tem lotes. Use Entrada de material.</div>`;
+  $("du").showModal()}
+$("ucancel").onclick=()=>$("du").close();
+$("fu").onsubmit=e=>{e.preventDefault();const it=upIt;if(!it)return;
+  const qs=[...$("ub").querySelectorAll(".uq")],ss=[...$("ub").querySelectorAll(".us")];
+  for(const q of qs){if(!(parseFloat(q.value)>=0)){$("ue").textContent="Indique pesos válidos (zero ou mais).";return}}
+  const t=Date.now();
+  it.lots.forEach((l,k)=>{const nq=r3(parseFloat(qs[k].value)),d=r3(nq-l.qty);
+    if(d!==0)S.moves.push({t,id:it.id,name:it.name,unit:"kg",type:d>0?"in":"out",q:Math.abs(d),lot:l.lot,silo:l.silo||"",src:"upd"});
+    l.qty=nq;l.silo=ss[k].value});
+  it.qty=r3(it.lots.reduce((a,l)=>a+l.qty,0));save();$("du").close();render()};
+const EXCEL_URL="";
+$("oxl").onclick=()=>{
+  const mob=/iPhone|iPad|Android/i.test(navigator.userAgent),u=EXCEL_URL.trim();
+  const href=u?(mob?"ms-excel:ofe|u|"+u:u):(mob?"ms-excel:":"https://www.office.com/launch/excel");
+  const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+};
+const MAIL_TO="Hugo.mateus@motherson.com";
+$("mail").onclick=()=>{
+  const L=[],sil={};
+  CL.forEach(c=>{const its=S.items.filter(i=>i.cat===c);L.push(c+": "+fmt(its.reduce((a,i)=>a+i.qty,0))+" kg")});
+  S.items.forEach(i=>i.lots.forEach(l=>{if(l.qty>0){const n=l.silo||"Sem silo";(sil[n]=sil[n]||[]).push({t:i.name,q:l.qty})}}));
+  const sl=Object.keys(sil),full=["Stock por classe:",...L,"","Stock por silo:",...sl.map(n=>n+": "+sil[n].map(x=>x.t+" "+fmt(x.q)+" kg").join("; "))],short=["Stock por classe:",...L,"","Stock por silo:",...sl.map(n=>n+": "+fmt(sil[n].reduce((a,x)=>a+x.q,0))+" kg")];
+  let txt=full.join("\n");if(encodeURIComponent(txt).length>1700)txt=short.join("\n");
+  txt+="\n\nO detalhe completo segue no ficheiro Excel em anexo.";
+  const d=fd(iso(new Date())),url="mailto:"+MAIL_TO+"?subject="+encodeURIComponent("Inventário de matéria-prima - "+d)+"&body="+encodeURIComponent("Resumo do inventário em "+d+"\n\n"+txt);
+  if(DL&&typeof XLSX!=="undefined")$("xl").onclick();
+  setTimeout(()=>{const a=document.createElement("a");const qs=url.slice(url.indexOf("?")+1),to=encodeURIComponent(MAIL_TO);a.href=/iPhone|iPad|Android/i.test(navigator.userAgent)?"ms-outlook://compose?to="+to+"&"+qs:"https://outlook.office.com/mail/deeplink/compose?to="+to+"&"+qs;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()},400);
+};
+/* ===== Base de dados partilhada (todos os utilizadores veem o mesmo stock) ===== */
+let DB=null,CANW=true,BUSY=false,DIRTY=false,BOOTED=false,TM=null,WARNED=false;
+const SYNCED={items:{},moves:{}},LAST={items:null,moves:null};
+const setSync=(t,c)=>{const e=$("sync");if(e){e.textContent=t;e.dataset.s=c||""}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const hhmm=()=>new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+function sched(){
+  if(!DB)return;
+  if(!CANW){DIRTY=false;if(!WARNED){WARNED=true;alert("Não tem permissão para alterar os dados partilhados. Peça ao dono da página acesso de Contribuidor.")}applyRemote();return}
+  DIRTY=true;clearTimeout(TM);TM=setTimeout(doSync,350);
+}
+async function wr(op){
+  for(let k=0;k<4;k++){
+    try{const ref=DB.doc(op[1]+"/"+op[2]);if(op[0]==="set")await ref.set(JSON.parse(op[3]));else await ref.delete();return}
+    catch(e){if(k===3||(e&&(e.code==="invalid_argument"||e.code==="quota_exceeded")))throw e;await new Promise(r=>setTimeout(r,500*(k+1)))}
+  }
+}
+async function doSync(){
+  if(BUSY){TM=setTimeout(doSync,400);return}
+  BUSY=true;DIRTY=false;setSync("A guardar…","busy");
+  try{
+    S.moves.forEach(m=>{if(!m.id)m.id="m"+m.t+"-"+Math.random().toString(36).slice(2,7)});
+    const ops=[];
+    for(const [col,arr] of [["items",S.items],["moves",S.moves]]){
+      const cur={};arr.forEach(o=>cur[o.id]=JSON.stringify(o));
+      for(const id in cur)if(SYNCED[col][id]!==cur[id])ops.push(["set",col,id,cur[id]]);
+      for(const id in SYNCED[col])if(!(id in cur))ops.push(["del",col,id]);
+    }
+    for(const op of ops){await wr(op);if(op[0]==="set")SYNCED[op[1]][op[2]]=op[3];else delete SYNCED[op[1]][op[2]]}
+    setSync("Dados partilhados · guardado às "+hhmm(),"ok");
+  }catch(e){
+    const c=e&&e.code;
+    if(c==="invalid_argument"){setSync("Não foi possível guardar (invalid_argument"+(e&&e.message?": "+String(e.message).slice(0,80):"")+").","err")}
+    else if(c==="quota_exceeded"){setSync("Base de dados cheia. Exporte para Excel e contacte o administrador.","err")}
+    else{setSync("Não foi possível guardar"+(c?" ("+c+")":"")+". Nova tentativa em breve…","err");DIRTY=true;TM=setTimeout(doSync,5000)}
+  }
+  BUSY=false;
+  if(!DIRTY)applyRemote();
+}
+function applyRemote(){
+  if(!LAST.items||!LAST.moves||BUSY||DIRTY)return;
+  if(!LAST.items.size&&S.items.length){if(CANW){SYNCED.items={};SYNCED.moves={};sched()}return}
+  const items=LAST.items.docs.map(d=>clone(d.data())).sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt",{numeric:true}));
+  const moves=LAST.moves.docs.map(d=>clone(d.data())).sort((a,b)=>a.t-b.t);
+  items.forEach(i=>{i.lots=i.lots||[]});
+  SYNCED.items={};items.forEach(i=>SYNCED.items[i.id]=JSON.stringify(i));
+  SYNCED.moves={};moves.forEach(m=>SYNCED.moves[m.id]=JSON.stringify(m));
+  S={items,moves};
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  render();
+}
+async function firstLoad(){
+  if(BOOTED||!LAST.items||!LAST.moves)return;
+  if(LAST.items.metadata.fromCache||LAST.moves.metadata.fromCache){if(LAST.items.size)applyRemote();return}
+  BOOTED=true;clearTimeout(window.__bt);
+  if(LAST.items.size){applyRemote();setSync("Dados partilhados · ligado","ok");return}
+  SYNCED.items={};SYNCED.moves={};
+  if(CANW){setSync("A enviar os dados iniciais…","busy");sched()}
+  else setSync("A base de dados partilhada ainda está vazia.","off");
+}
+(async()=>{
+  setSync("A ligar à base de dados…","busy");
+  let db=null;try{db=await claude.use("db")}catch(e){}
+  if(!db){setSync("Só neste dispositivo: sem ligação à base de dados partilhada.","off");return}
+  DB=db;
+  try{const u=await claude.use("user");if(u&&typeof u.can==="function"){const w=await u.can("data.write");if(w===false)CANW=false}}catch(e){}
+  if(!CANW)setSync("Só leitura: sem permissão para alterar.","err");
+  window.__bt=setTimeout(()=>{if(!BOOTED)setSync("Sem resposta da base de dados. A usar a cópia deste dispositivo.","off")},10000);
+  const onErr=e=>setSync("Erro de ligação à base de dados"+(e&&e.code?" ("+e.code+")":"")+".","err");
+  DB.collection("items").onSnapshot(sn=>{LAST.items=sn;if(BOOTED)applyRemote();else firstLoad()},onErr);
+  DB.collection("moves").onSnapshot(sn=>{LAST.moves=sn;if(BOOTED)applyRemote();else firstLoad()},onErr);
+})();
+render();
+</script>
+</body>
+</html>
